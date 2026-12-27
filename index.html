@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#080D1C" />
+    <meta
+      name="description"
+      content="404: SANTA NOT FOUND — The Christmas Recovery Protocol. An interactive procedural artwork: Santa Claus reassembled from thousands of glowing fragments in a moonlit winter forest."
+    />
+    <title>404: SANTA NOT FOUND — The Christmas Recovery Protocol</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23080D1C'/%3E%3Cpath d='M16 5.5c.9 6 4.5 9.6 10.5 10.5C20.5 16.9 16.9 20.5 16 26.5c-.9-6-4.5-9.6-10.5-10.5C11.5 15.1 15.1 11.5 16 5.5Z' fill='%23FFD27A'/%3E%3C/svg%3E"
+    />
+  </head>
+  <body class="is-booting" data-state="boot">
+    <canvas
+      id="stage"
+      role="img"
+      aria-label="Procedural artwork: Santa Claus, rebuilt from glowing fragments, waving in a moonlit snowy forest with Christmas lights, aurora and falling snow."
+    ></canvas>
+
+    <!-- ambient overlays -->
+    <div class="fx fx-vignette" aria-hidden="true"></div>
+    <div class="fx fx-scanlines" aria-hidden="true"></div>
+    <div class="fx fx-grain" id="grain" aria-hidden="true"></div>
+
+    <!-- opening CRT terminal -->
+    <section id="terminal" class="terminal" aria-label="North Pole Central boot terminal" aria-hidden="true"></section>
+
+    <!-- recovery HUD -->
+    <section id="recovery-hud" class="recovery-hud" aria-hidden="true">
+      <div class="rh-top">
+        <span class="rh-tag"><i class="rh-dot"></i> CHRISTMAS RECOVERY PROTOCOL</span>
+        <span class="rh-meta" id="rh-phase">PHASE 01 / 03</span>
+      </div>
+      <div class="rh-side" aria-hidden="true">
+        <span>SUBJECT · S. CLAUS</span>
+        <span>STATUS · MISSING</span>
+        <span>UPLINK · NORTH POLE</span>
+      </div>
+      <div class="rh-bottom">
+        <div class="rh-readout">
+          <span class="rh-label">RECONSTRUCTING SUBJECT</span>
+          <span class="rh-count" id="rh-count">000.0%</span>
+        </div>
+        <div class="rh-bar"><i id="rh-bar-fill"></i></div>
+        <div class="rh-sub">
+          <span id="rh-frags">0 / 0 FRAGMENTS</span>
+          <span id="rh-status">ACQUIRING SIGNAL</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- soundtrack dock (activation, mute, volume) -->
+    <div id="audio-dock" class="audio-dock" role="group" aria-label="Soundtrack" data-activated="false">
+      <button id="btn-audio-enable" class="audio-enable" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 9.5v5h3.5L12 18V6L7.5 9.5H4Z" />
+          <path d="M15.5 9a4.2 4.2 0 0 1 0 6" />
+          <path d="M18.2 6.4a8 8 0 0 1 0 11.2" />
+        </svg>
+        <span>Enable sound</span>
+      </button>
+      <div id="audio-mix" class="audio-mix" hidden>
+        <button id="btn-audio-mute" class="audio-mute" type="button" aria-pressed="false" aria-label="Mute soundtrack (S)">
+          <svg class="audio-ico audio-ico-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 9.5v5h3.5L12 18V6L7.5 9.5H4Z" />
+            <path d="M15.5 9a4.2 4.2 0 0 1 0 6" />
+            <path d="M18.2 6.4a8 8 0 0 1 0 11.2" />
+          </svg>
+          <svg class="audio-ico audio-ico-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 9.5v5h3.5L12 18V6L7.5 9.5H4Z" />
+            <path d="M16 9.5l5 5M21 9.5l-5 5" />
+          </svg>
+          <span class="audio-mute-label">Sound on</span>
+        </button>
+        <label class="audio-vol">
+          <span class="sr-only">Soundtrack volume</span>
+          <input id="audio-volume" type="range" min="0" max="100" step="1" value="80" aria-label="Soundtrack volume" />
+          <output id="audio-vol-out" for="audio-volume">80%</output>
+        </label>
+      </div>
+    </div>
+
+    <!-- finished-scene interface -->
+    <div id="ui" class="ui" aria-hidden="true">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <circle cx="16" cy="16" r="14.5" stroke="currentColor" stroke-width="1" opacity=".55" />
+              <path
+                d="M16 5.6c.9 5.9 4.5 9.5 10.4 10.4-5.9.9-9.5 4.5-10.4 10.4-.9-5.9-4.5-9.5-10.4-10.4C11.5 15.1 15.1 11.5 16 5.6Z"
+                fill="currentColor"
+              />
+            </svg>
+          </span>
+          <span class="brand-text">
+            <span class="brand-name">NORTH POLE CENTRAL</span>
+            <span class="brand-sub">404: SANTA NOT FOUND</span>
+          </span>
+        </div>
+      </header>
+
+      <section class="hero-copy">
+        <p class="eyebrow">
+          <span class="eyebrow-file">404</span>
+          <span class="eyebrow-line" aria-hidden="true"></span>
+          <span class="eyebrow-name">CHRISTMAS RECOVERY PROTOCOL</span>
+        </p>
+        <h1 class="title">
+          <span class="title-white">Santa,</span>
+          <span class="title-gold"><em>found.</em></span>
+        </h1>
+        <p class="lede">
+          Last seen somewhere between midnight and belief. Reassembled from
+          <strong id="lede-count">4,549</strong> fragments of starlight&nbsp;&mdash; just in time for Christmas.
+        </p>
+        <p class="hint">
+          <span><kbd>Click</kbd> for sparks</span>
+          <span><kbd>L</kbd> lights</span>
+          <span><kbd>S</kbd> sound</span>
+          <span><kbd>R</kbd> replay</span>
+        </p>
+      </section>
+
+      <aside class="telemetry" aria-label="Recovery telemetry">
+        <div class="tm-head"><i></i> RECOVERY REPORT <span>#1224</span></div>
+        <div class="tm-row"><span>SUBJECT</span><b>S. CLAUS</b></div>
+        <div class="tm-row"><span>FRAGMENTS</span><b id="tm-fragments">4,549</b></div>
+        <div class="tm-row"><span>INTEGRITY</span><b>100%</b></div>
+        <div class="tm-row"><span>BELIEF</span><b>RESTORED</b></div>
+        <div class="tm-row tm-accent"><span>DELIVERY</span><b>ON SCHEDULE</b></div>
+      </aside>
+
+      <nav class="controls" aria-label="Artwork controls">
+        <button id="btn-replay" class="btn btn-primary" type="button" title="Replay the recovery sequence (R)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 12a8 8 0 1 1-2.7-6" />
+            <path d="M20 4.5V10h-5.5" />
+          </svg>
+          <span class="btn-long">Replay recovery</span>
+          <span class="btn-short">Replay</span>
+        </button>
+        <button id="btn-lights" class="btn" type="button" title="Cycle the Christmas lights (L)" aria-label="Light theme: Gold. Activate to cycle.">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3.4" />
+            <path d="M12 2.8v2.5M12 18.7v2.5M2.8 12h2.5M18.7 12h2.5M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8" />
+          </svg>
+          <span class="btn-word">Lights</span>
+          <b id="lights-label">Gold</b>
+        </button>
+        <button id="btn-ambience" class="btn" type="button" title="Toggle ambient effects (A)" aria-pressed="true" aria-label="Ambience: On. Activate to toggle.">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 3.5l1.7 5 5 1.7-5 1.7-1.7 5-1.7-5-5-1.7 5-1.7 1.7-5Z" />
+            <path d="M18.6 15.2l.8 2.3 2.3.8-2.3.8-.8 2.3-.8-2.3-2.3-.8 2.3-.8.8-2.3Z" />
+          </svg>
+          <span class="btn-word">Ambience</span>
+          <b id="ambience-label">On</b>
+        </button>
+      </nav>
+    </div>
+
+    <noscript>
+      <div class="noscript">This artwork is drawn with JavaScript and Canvas 2D. Please enable JavaScript to watch Santa be recovered.</div>
+    </noscript>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

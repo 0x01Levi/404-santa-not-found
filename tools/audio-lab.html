@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Audio Lab — The Christmas Recovery (dev only)</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      }
+      body {
+        margin: 0;
+        padding: 28px;
+        background: #070b14;
+        color: #dbe6f5;
+        line-height: 1.5;
+      }
+      h1 {
+        font-size: 18px;
+        letter-spacing: 0.08em;
+        margin: 0 0 4px;
+        color: #ffd27a;
+      }
+      p {
+        margin: 0 0 18px;
+        color: #8fa3bd;
+        font-size: 12px;
+        max-width: 760px;
+      }
+      .grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 16px;
+      }
+      button {
+        font: inherit;
+        font-size: 12px;
+        padding: 8px 12px;
+        border-radius: 8px;
+        border: 1px solid #2a3b57;
+        background: #101a2c;
+        color: #dbe6f5;
+        cursor: pointer;
+      }
+      button:hover {
+        border-color: #ffd27a;
+        color: #ffd27a;
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: wait;
+      }
+      label {
+        font-size: 12px;
+        color: #8fa3bd;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin-right: 10px;
+      }
+      select,
+      input[type='number'] {
+        font: inherit;
+        font-size: 12px;
+        background: #101a2c;
+        color: #dbe6f5;
+        border: 1px solid #2a3b57;
+        border-radius: 6px;
+        padding: 5px 6px;
+      }
+      #status {
+        font-size: 12px;
+        color: #9fb4cf;
+        margin: 14px 0 8px;
+        white-space: pre-wrap;
+      }
+      audio {
+        width: 100%;
+        max-width: 640px;
+        display: block;
+        margin-bottom: 12px;
+      }
+      pre {
+        font-size: 11px;
+        color: #7f93ad;
+        background: #0b1220;
+        border: 1px solid #1b2940;
+        border-radius: 8px;
+        padding: 12px;
+        max-width: 760px;
+        overflow: auto;
+        max-height: 280px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>THE CHRISTMAS RECOVERY — AUDIO LAB</h1>
+    <p>
+      Development-only offline renderer. Every sound is synthesized in code with the same instruments, cue list and
+      mixer as the live experience. Renders WAV (16-bit stereo, 44.1 kHz) with OfflineAudioContext — no external audio
+      is loaded. This page is not part of the production build.
+    </p>
+    <div class="grid" id="controls">
+      <button data-mode="full">Full score</button>
+      <button data-mode="full" data-reduced="1">Full score (reduced motion)</button>
+      <button data-mode="impact">Impact window + arrival</button>
+      <button data-mode="loop">Idle loop ×2</button>
+    </div>
+    <div class="grid" id="etudes"></div>
+    <div class="grid">
+      <label>Solo <select id="solo"><option value="">(full mix)</option></select></label>
+      <label>Loops <input id="loops" type="number" min="1" max="4" value="2" style="width: 48px" /></label>
+      <label>Tail <input id="tail" type="number" min="0" max="10" step="0.5" value="4.5" style="width: 56px" /></label>
+    </div>
+    <div id="status">Ready.</div>
+    <audio id="player" controls></audio>
+    <pre id="info">No render yet.</pre>
+
+    <script type="module">
+      import { renderOffline, ETUDES } from '/src/audio/offlineRender.js';
+
+      const statusEl = document.getElementById('status');
+      const infoEl = document.getElementById('info');
+      const player = document.getElementById('player');
+      const soloSel = document.getElementById('solo');
+      const loopsEl = document.getElementById('loops');
+      const tailEl = document.getElementById('tail');
+      const controls = document.getElementById('controls');
+      const etudesEl = document.getElementById('etudes');
+
+      for (const name of ['strings', 'piano', 'bells', 'brass', 'choir', 'perc']) {
+        const opt = document.createElement('option');
+        opt.value = name;
+        opt.textContent = name;
+        soloSel.appendChild(opt);
+        const b = document.createElement('button');
+        b.textContent = `Etude: ${name}`;
+        b.dataset.etude = name;
+        etudesEl.appendChild(b);
+      }
+
+      let lastUrl = null;
+      let busy = false;
+
+      function setBusy(v) {
+        busy = v;
+        for (const b of document.querySelectorAll('button')) b.disabled = v;
+      }
+
+      window.__audioLab = {
+        busy: () => busy,
+        lastMeta: null,
+        /** Render offline and optionally trigger a browser download. */
+        async render(opts = {}) {
+          setBusy(true);
+          statusEl.textContent = 'Rendering…';
+          const t0 = performance.now();
+          try {
+            const res = await renderOffline(opts);
+            const ms = Math.round(performance.now() - t0);
+            const blob = new Blob([res.wav], { type: 'audio/wav' });
+            if (lastUrl) URL.revokeObjectURL(lastUrl);
+            lastUrl = URL.createObjectURL(blob);
+            player.src = lastUrl;
+            const meta = { ...res };
+            delete meta.wav;
+            meta.bytes = res.wav.byteLength;
+            meta.renderMs = ms;
+            window.__audioLab.lastMeta = meta;
+            statusEl.textContent = `Rendered ${opts.mode || 'full'}${opts.instrument ? ' · ' + opts.instrument : ''}${
+              opts.reduceMotion ? ' · reduced' : ''
+            } in ${ms} ms — ${res.duration.toFixed(2)} s, peak ${res.peakDb} dBFS, RMS ${res.rms}`;
+            infoEl.textContent = JSON.stringify(meta, null, 2);
+            if (opts.download) {
+              const a = document.createElement('a');
+              a.href = lastUrl;
+              a.download = opts.filename || `christmas-recovery-${opts.mode || 'full'}${opts.reduceMotion ? '-reduced' : ''}${
+                opts.instrument ? '-' + opts.instrument : ''
+              }${opts.solo ? '-solo-' + opts.solo : ''}.wav`;
+              document.body.appendChild(a);
+              a.click();
+              a.remove();
+            }
+            return meta;
+          } catch (err) {
+            statusEl.textContent = 'Render failed: ' + (err && err.message ? err.message : err);
+            throw err;
+          } finally {
+            setBusy(false);
+          }
+        },
+      };
+
+      controls.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-mode]');
+        if (!btn) return;
+        window.__audioLab.render({
+          mode: btn.dataset.mode,
+          reduceMotion: btn.dataset.reduced === '1',
+          loops: Number(loopsEl.value) || 2,
+          tail: Number(tailEl.value) || 0,
+          solo: soloSel.value || null,
+        });
+      });
+      etudesEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-etude]');
+        if (!btn) return;
+        window.__audioLab.render({ mode: 'etude', instrument: btn.dataset.etude, tail: 2.5 });
+      });
+    </script>
+  </body>
+</html>

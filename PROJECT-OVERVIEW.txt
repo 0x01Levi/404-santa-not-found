@@ -1,0 +1,169 @@
+================================================================================
+404: SANTA NOT FOUND — THE CHRISTMAS RECOVERY PROTOCOL
+Project overview (plain-text summary)
+================================================================================
+
+What it is
+----------
+A single-page, interactive procedural Christmas artwork for modern web browsers.
+A CRT terminal boots "Sleigh-OS", fails to locate Santa, and launches a recovery
+protocol. Roughly four and a half thousand glowing fragments spiral out of a
+digital void and lock into a Santa Claus painted by code; a five-beat
+black-and-white impact cut follows, then colour, orchestral music and Christmas
+lights return as Santa waves in a moonlit pine valley.
+
+Every visual is generated programmatically with Canvas 2D and CSS. Every sound is
+generated programmatically with the Web Audio API. The project ships no
+pre-existing images, illustrations, photographs, sprites, textures, recordings,
+prerecorded music, samples or music services. The only third-party files that
+reach the browser are five bundled open-source font files (SIL OFL 1.1); Vite is
+used only to build and serve the project.
+
+The runtime artwork and soundtrack are self-contained: no network calls, no
+cookies, no analytics, no accounts, no permissions requests.
+
+Experience (timeline seconds after the opening terminal ends)
+--------------------------------------------------------------
+- Opening terminal: about 5.09 s, skippable, typing nine diagnostic lines with
+  ERROR / FAILED badges, an ERROR 404 line and three original rejection blips
+  plus a CRT corruption burst. If the browser blocks autoplay it waits on
+  "AUDIO STANDBY — click or press any key to start with sound" until a gesture.
+- 0.00 s  The Silence: the valley dims and slows; a golden point wakes.
+- 1.05 s  The Gathering: 4,549 colour fragments fly in on seeded spiral/comet
+          paths around a swelling beacon while the HUD counts them home.
+- 5.00 s  The Impact cut (normal motion):
+            A Silence     5.00-5.14  world freezes and darkens to a white-hot point
+            B Blackout    5.14-5.19  hard cut to black with a white diagonal slash
+            C Silhouette  5.19-5.28  white Santa cut-out on ink, speed lines, splatter
+            D Overpower   5.28-5.39  inverted paper-white frame, ink slabs, fracture
+                                     ring, shockwave, misregistered print bands
+            E Restore     5.39-5.56  hard cut to colour, warm bloom, snow release
+          with camera zoom punch, slight roll and decaying shake.
+- 5.72 s  The Arrival: D-major orchestral downbeat, rays, aurora, bulbs popping on
+          left-to-right across the trees and garland, playful boost to Santa's wave.
+- 7.95 s  Resolution: piano resolve, UI/title reveal at 7.83 s.
+- 9.70 s  Settled idle scene: Santa breathes, waves, glances and blinks; snow
+          falls; aurora drifts. Score runs a 30 s coda then a seamless 12.8 s
+          idle loop.
+Reduced motion (prefers-reduced-motion: reduce): a shorter 5.15 s timeline with
+no blackout/silhouette/overpower frames and no camera punch, roll or shake; a
+soft silver veil and warm silhouette ghost dissolve into the arrival; fewer
+particles; softer impact mix.
+
+Controls
+--------
+- First click / tap / key on AUDIO STANDBY: start sound and the terminal.
+- During the terminal, any key except Tab, Escape, modifier keys, Caps Lock and
+  the sound button's own Enter/Space skips it (so does clicking the terminal).
+- S: activate sound or mute/unmute.  A or M: toggle ambience.
+- L: cycle lighting theme Gold -> Aurora -> Ruby -> Gold.
+- R: replay the full recovery sequence and score.
+- Click / tap the scene, or Space/Enter when focus is not on a button: sparks.
+- Buttons and a volume slider (0-100%) sit in the top-right dock and footer;
+  volume is remembered in sessionStorage for the browser session.
+- Deep links for inspection: ?start=scene, ?start=recovery,
+  &freeze=<seconds>, &q=1 (see TECHNICAL-ARCHITECTURE.md).
+
+Soundtrack — original, synthesised in the browser
+-------------------------------------------------
+Title: "The Christmas Recovery".
+One eight-note motif is heard in D minor during the gathering and answered in
+D major when Santa is found, then unfolded through a coda and idle loop.
+Sections: A:system_failure -> B:gathering -> C:impact -> D:santa_found ->
+E:restored -> F:coda (10 bars, 80 BPM, 30 s) -> G:idle_loop (16 beats, 0.8 s
+each = 12.8 s). All instruments are built from Web Audio nodes: strings, piano,
+bells (celesta, glockenspiel, chime, tubular, music box, sleigh), brass (horn,
+trumpet, low brass, stab), choir through vowel formants, and percussion
+(timpani, taiko, bass drum, cinematic bass, sub drop, crash, splash, swell,
+riser, tick, metal hit, gong, plus the original errorDeny and error404 voices).
+Reverb uses impulse responses generated from seeded noise. A look-ahead
+scheduler places cues on the AudioContext clock, and critical beats (impact,
+reveal, lights cascade, terminal error cues) are anchored directly to the
+picture events. A master compressor and limiter feed the output.
+
+Technology
+----------
+- Language: modern JavaScript (38 ES modules), HTML, CSS. No framework, no
+  TypeScript, no WebGL, no workers, no service worker.
+- Rendering: one Canvas 2D stage plus offscreen canvases baked at start-up or
+  resize, with CSS overlays and accessible DOM controls.
+- Audio: Web Audio API only; optional dev-only OfflineAudioContext renderer.
+- Build: Vite 8.4.4 (MIT), base "./", target es2020. Runtime dependencies are
+  only the two Fontsource font packages (OFL-1.1). Node.js ^20.19.0 or >=22.12.0.
+- Adaptive performance: resolution steps down automatically if frame time stays
+  above ~32 ms; particles are pooled and expensive layers are baked once.
+
+Run it
+------
+  npm ci            # clean install from package-lock.json
+  npm run build     # production build -> dist/
+  npm run preview   # serve the production build (Vite preview, --host 0.0.0.0)
+  npm run dev       # optional: dev server at http://localhost:5173
+
+The production output is already in dist/ and can be served by any static file
+server; asset paths are relative. The page needs JavaScript. The dev-only audio
+tool is at /tools/audio-lab.html under `npm run dev` (it is not in dist/).
+
+A note on hosts: the dev and preview scripts bind 0.0.0.0, making them reachable
+on the local network. For local-only use run `npx vite preview --host 127.0.0.1`.
+
+File map
+--------
+README.md                     overview, quick start, controls, verification record
+PROJECT-OVERVIEW.txt          this plain-text summary
+TECHNICAL-ARCHITECTURE.md     detailed implementation reference
+ORIGINALITY-AND-COMPLIANCE.md asset provenance, licenses, 11-rule checklist
+package.json, package-lock.json, vite.config.js, index.html
+.gitignore                    Git ignore rules (dependencies, env, logs, OS files; dist/ not ignored)
+src/main.js                   orchestration, state machine, input, UI, QA API
+src/sequence/                 schedule, timeline, terminal + typed script, recovery
+src/santa/                    procedural Santa painting, face, garments, helpers
+src/env/                      sky, terrain, pines, palette, compositor
+src/fx/                       sakuga impact frames, impact envelopes, energy, bursts, camera
+src/audio/                    engine, scheduler, instruments, effects, music, offline renderer
+src/core/                     utilities, seeded RNG, procedural sprites/textures
+src/style.css, src/fonts.css  styling, overlays, reduced-motion rules, font faces
+dist/                         production build (HTML, 1 JS, 1 CSS, 5 WOFF2 fonts)
+tools/audio-lab.html          dev-only WAV render/export page (not in dist/)
+
+Verification summary (packaging 2026-12-25; final publication review 2026-12-27; Linux, Node 22.22.2, npm 10.9.7, headless Chrome 159)
+------------------------------------------------------------------------------------------------------------------------------
+The 2026-12-27 final publication review re-verified the existing dist/ in
+headless Chrome and corrected documentation metadata only; application source,
+assets, build configuration and build output were not changed.
+- `npm ci` from the lockfile succeeded during the 2026-12-25 packaging pass;
+  `npm audit` reported 0 vulnerabilities at that time.
+- `npm run build` succeeded and reproduced the same dist/ bundle filenames and
+  bytes as the included build.
+- Runtime: no console errors or exceptions; only local requests (document, JS,
+  CSS, five fonts and a generated data: grain image). Verified fragment count
+  4,549/4,549; event history through the settled scene; audio moved through boot,
+  score sections and coda; autoplay-blocked standby resumed on first click;
+  frozen impact frames showed silhouette/overpower stages with music bus cut;
+  reduced-motion run stayed colour-only with no camera shake/zoom; scene
+  interactions (lights, ambience, mute, replay) worked; 390x844 portrait layout
+  had no horizontal overflow.
+- Not verified in this pass: Firefox, Safari, real mobile devices, listening to
+  the rendered audio, and the optional Audio Lab page.
+
+Originality and what is left to the participant
+-----------------------------------------------
+Procedural origin is documented in ORIGINALITY-AND-COMPLIANCE.md. That document
+also lists items that cannot be proven by files in this folder and need the
+participant's confirmation: creation during the event (Rule 4), AI-assistance
+disclosure requirements (Rule 5), any demo video or entry form fields, the
+official deadline/submission channel (Rule 10), and the own-work warranty (Rule
+9). Automated inspection supports originality but cannot conclusively prove the
+absence of similarity to all existing works; creativity and rule judgements rest
+with the judges. No files from the project from which this package was prepared
+were modified during packaging.
+
+Licenses and credits
+--------------------
+Concept, creative direction and overall vision: originated with the participant.
+Artwork code, score, sound design, text and documentation: developed for this
+project under the participant's direction, with AI tools assisting
+implementation and development (see ORIGINALITY-AND-COMPLIANCE.md).
+Fonts: Fraunces (The Fraunces Project Authors) and IBM Plex Mono (IBM Corp.),
+packaged by Fontsource under the SIL Open Font License 1.1.
+Build: Vite 8.4.4 (MIT) and its build-time dependencies per package-lock.json.

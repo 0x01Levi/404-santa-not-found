@@ -1,0 +1,19 @@
+{
+  "name": "santa-404-recovery-protocol",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "404: SANTA NOT FOUND — a procedural Christmas recovery artwork.",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0"
+  },
+  "dependencies": {
+    "@fontsource-variable/fraunces": "^5.3.2",
+    "@fontsource/ibm-plex-mono": "^5.3.2"
+  },
+  "devDependencies": {
+    "vite": "^8.4.4"
+  }
+}
